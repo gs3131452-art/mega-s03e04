@@ -44,21 +44,39 @@ function makeRow(incident) {
   return row;
 }
 
+const bar = document.querySelector('[data-testid="new-bar"]');
+let latest = [];
+bar.onclick = () => display(latest);
+
+function display(incidents) {
+  const existing = new Map(Array.from(list.children, row => [row.dataset.id, row]));
+  incidents.forEach((incident, index) => {
+    const row = existing.get(String(incident.id)) ?? makeRow(incident);
+    if (list.children[index] !== row) list.insertBefore(row, list.children[index] ?? null);
+  });
+  while (list.children.length > incidents.length) list.lastChild.remove();
+  loader.remove();
+  bar.hidden = true;
+  status.textContent = incidents.length ? '' : 'No incidents tonight.';
+  if (!incidents.length) status.dataset.testid = 'empty';
+  else delete status.dataset.testid;
+}
+
 async function refresh() {
   if (fetching) return;
   fetching = true;
   try {
     const { incidents } = await fetchIncidents();
-    const existing = new Map(Array.from(list.children, row => [row.dataset.id, row]));
-    incidents.forEach((incident, index) => {
-      const row = existing.get(String(incident.id)) ?? makeRow(incident);
-      if (list.children[index] !== row) list.insertBefore(row, list.children[index] ?? null);
-    });
-    while (list.children.length > incidents.length) list.lastChild.remove();
-    loader.remove();
-    status.textContent = incidents.length ? '' : 'No incidents tonight.';
-    if (!incidents.length) status.dataset.testid = 'empty';
-    else delete status.dataset.testid;
+    latest = incidents;
+    if (!list.children.length) {
+      display(latest);
+    } else {
+      const shown = new Set(Array.from(list.children, row => row.dataset.id));
+      const count = latest.filter(item => !shown.has(String(item.id))).length;
+      bar.textContent = count + ' new';
+      bar.hidden = count === 0;
+      status.textContent = '';
+    }
   } catch {
     status.textContent = 'Could not refresh incidents. Retrying…';
   } finally {

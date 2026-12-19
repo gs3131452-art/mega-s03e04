@@ -19,3 +19,4 @@ footer { overflow-wrap: anywhere; }
   .what { grid-column: 1 / -1; grid-row: 2; }
   time { grid-column: 1 / -1; grid-row: 3; }
 }
+.updates { height: 40px; } .updates button { width: min(100%, 960px); }

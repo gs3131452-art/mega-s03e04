@@ -13,7 +13,7 @@ what just broke and takes it.
 
 ## Requirements
 
-- **R1** New incidents appear live at the top of the list, newest first.
+- **R1** Keep visible rows stationary. Count new IDs in an “N new” bar. On click, show the latest list newest first, preserving Ack by ID.
 - **R2** Each incident row has an **Ack** button. Ack sends the ack (`api.ack(id)`) and marks the row acked.
 - **R3** Show a loader until incidents load.
 - **R4** The board refreshes itself every 2 seconds while open.
@@ -27,6 +27,7 @@ what just broke and takes it.
 | `board` | the board's main area |
 | `loader` | the loader (gone once incidents load) |
 | `empty` | what shows when there are no incidents |
+| `new-bar` | button showing the number of pending arrivals |
 | `incident-list` | the list |
 | `incident-row` | one incident row, with `data-id="<incident id>"` |
 | `ack` | the Ack button in a row |
